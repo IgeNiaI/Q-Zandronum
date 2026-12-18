@@ -158,7 +158,8 @@ AActor *P_SpawnPlayerMissile (AActor* source, const PClass *type);
 AActor *P_SpawnPlayerMissile (AActor *source, const PClass *type, angle_t angle, bool bSpawnSound = true );
 AActor *P_SpawnPlayerMissile (AActor *source, fixed_t x, fixed_t y, fixed_t z, const PClass *type, angle_t angle,
 							  AActor **pLineTarget = NULL, AActor **MissileActor = NULL, bool noautoaim = false, bool bSpawnSound = true, bool bSpawnOnClient = true,
-							  fixed_t pitchOffset = 0, bool bNoUnlagged = false, bool bUnlagDeath = false, bool bSkipOwner = false, bool bNoOwner = false );
+							  fixed_t pitchOffset = 0, bool bNoUnlagged = false, bool bUnlagDeath = false, bool bSkipOwner = false, bool bNoOwner = false,
+							  angle_t viewYawOffset = 0);
 
 // [BB]
 inline void P_SpawnPlayerMissileWithPossibleSpread (AActor* source, const PClass *type)
@@ -513,6 +514,7 @@ enum	// P_LineAttack flags
 	LAF_NOIMPACTDECAL = 4,
 };
 
+void P_ApplyAttackSpread (angle_t &yaw, angle_t &pitch, angle_t yawOffset, angle_t pitchOffset);
 AActor *P_LineAttack (AActor *t1, angle_t angle, fixed_t distance, int pitch, int damage, FName damageType, const PClass *pufftype, int flags = 0, AActor **victim = NULL, int *actualdamage = NULL);
 AActor *P_LineAttack (AActor *t1, angle_t angle, fixed_t distance, int pitch, int damage, FName damageType, FName pufftype, int flags = 0, AActor **victim = NULL, int *actualdamage = NULL);
 AActor *P_LinePickActor (AActor *t1, angle_t angle, fixed_t distance, int pitch, DWORD actorMask, DWORD wallMask);

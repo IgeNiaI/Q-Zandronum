@@ -1350,6 +1350,7 @@ OptionMenu GameplayOptions
 	Option "Enable projectile hitbox fix",			"sv_enableprojectilehitboxfix", "YesNo"
 	Option "Enable Quake thrust formula",			"sv_quakethrust", "YesNo"
 	Option "Enable elevated special fix",			"sv_elevatedspecialfix", "YesNo"
+	Option "View-relative weapon spread",			"sv_viewrelativespread", "YesNo"
 	// [TP] --
 
 	StaticText " "

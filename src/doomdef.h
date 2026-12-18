@@ -390,6 +390,9 @@ enum
 	// but an actor is standing on it's edge so that actor's center is in the air.
 	// The special won't activate in that case, but with this flag it will.
 	ZADF_ELEVATED_SPECIAL_FIX = 1 << 22,
+
+	// Apply weapon spread relative to the aimed direction.
+	ZADF_VIEW_RELATIVE_SPREAD = 1 << 23,
 };
 
 // [RH] Compatibility flags.

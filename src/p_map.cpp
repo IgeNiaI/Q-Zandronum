@@ -4267,6 +4267,40 @@ static ETraceStatus CheckForActor(FTraceResults &res, void *userdata)
 
 //==========================================================================
 //
+// P_ApplyAttackSpread
+//
+// With view-relative spread enabled, apply the offsets as though aiming level,
+// then tilt that ray by the original aim pitch.
+//
+//==========================================================================
+
+void P_ApplyAttackSpread (angle_t &yaw, angle_t &pitch, angle_t yawOffset, angle_t pitchOffset)
+{
+	if (!(zadmflags & ZADF_VIEW_RELATIVE_SPREAD) || pitch == 0 || (yawOffset == 0 && pitchOffset == 0))
+	{
+		yaw += yawOffset;
+		pitch += pitchOffset;
+		return;
+	}
+
+	const double radiansPerBam = M_PI / ANGLE_180;
+	const double aimPitch = pitch * radiansPerBam;
+	const double localYaw = yawOffset * radiansPerBam;
+	const double localPitch = pitchOffset * radiansPerBam;
+	const double forward = cos(localPitch) * cos(localYaw);
+	const double side = cos(localPitch) * sin(localYaw);
+	const double up = -sin(localPitch);
+	const double cosAimPitch = cos(aimPitch);
+	const double sinAimPitch = sin(aimPitch);
+	const double x = forward * cosAimPitch + up * sinAimPitch;
+	const double z = up * cosAimPitch - forward * sinAimPitch;
+
+	yaw += static_cast<angle_t>(static_cast<SQWORD>(atan2(side, x) / radiansPerBam));
+	pitch = static_cast<angle_t>(static_cast<int>(atan2(-z, sqrt(x * x + side * side)) / radiansPerBam));
+}
+
+//==========================================================================
+//
 // P_LineAttack
 //
 // if damage == 0, it is just a test trace that will leave linetarget set
@@ -4951,6 +4985,15 @@ void P_RailAttack(AActor *source, int damage, int offset_xy, fixed_t offset_z, i
 		{
 			shootz += 8 * FRACUNIT;
 		}
+	}
+
+	if (zadmflags & ZADF_VIEW_RELATIVE_SPREAD)
+	{
+		angle_t viewYaw = source->angle;
+		angle_t viewPitch = source->pitch;
+		P_ApplyAttackSpread(viewYaw, viewPitch, angleoffset, 0u - pitchoffset);
+		angleoffset = viewYaw - source->angle;
+		pitchoffset = static_cast<angle_t>(source->pitch) - viewPitch;
 	}
 
 	pitch = ((angle_t)(-source->pitch) + pitchoffset);

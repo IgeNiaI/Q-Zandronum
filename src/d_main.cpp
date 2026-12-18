@@ -629,6 +629,7 @@ CVAR (Flag, sv_disablewallfriction,			zadmflags, ZADF_DISABLE_WALL_FRICTION);
 CVAR (Flag, sv_enableprojectilehitboxfix,	zadmflags, ZADF_ENABLE_PROJECTILE_HITBOX_FIX);
 CVAR (Flag, sv_quakethrust,					zadmflags, ZADF_QUAKE_THRUST);
 CVAR (Flag, sv_elevatedspecialfix,			zadmflags, ZADF_ELEVATED_SPECIAL_FIX);
+CVAR (Flag, sv_viewrelativespread,			zadmflags, ZADF_VIEW_RELATIVE_SPREAD);
 
 //==========================================================================
 //

@@ -1523,27 +1523,27 @@ void A_FireBulletsHelper ( AActor *self,
 
 		for (int i = 0 ; i < NumberOfBullets ; i++)
 		{
-			int angle = bangle;
-			int slope = bslope;
+			angle_t angleOffset = Spread_XY;
+			angle_t pitchOffset = Spread_Z;
 
-			if (Flags & FBF_EXPLICITANGLE)
-			{
-				angle += Spread_XY;
-				slope += Spread_Z;
-			}
-			else
+			if (!(Flags & FBF_EXPLICITANGLE))
 			{
 				if ( sv_showactorrandom )
 					Printf("Checking random for \"%s\" in \"%s\" : %d\n", self->GetClass()->TypeName.GetChars( ), "A_CustomFireBullets", self->actorRandom());
-				angle += self->actorRandom.Random2() * (Spread_XY / 255);
-				slope += self->actorRandom.Random2() * (Spread_Z / 255);
+				angleOffset = self->actorRandom.Random2() * (Spread_XY / 255);
+				pitchOffset = self->actorRandom.Random2() * (Spread_Z / 255);
 			}
+
+			angle_t angle = bangle;
+			angle_t pitch = bslope;
+			P_ApplyAttackSpread(angle, pitch, angleOffset, pitchOffset);
+
 			int damage = DamagePerBullet;
 
 			if (!(Flags & FBF_NORANDOM))
 				damage *= pr_cwbullet() % 3 + 1;
 
-			P_LineAttack(self, angle, Range, slope, damage, NAME_Hitscan, PuffType, laflags);
+			P_LineAttack(self, angle, Range, pitch, damage, NAME_Hitscan, PuffType, laflags);
 		}
 	}
 }
@@ -1716,8 +1716,10 @@ void A_FireCustomMissileHelper ( AActor *self,
 {
 	// [BB] Don't tell the clients to spawn the missile yet. This is done later
 	// after we are done manipulating angle and velocity.
+	const bool viewRelative = (zadmflags & ZADF_VIEW_RELATIVE_SPREAD) && !(flags & FPF_AIMATANGLE) && (Angle || Pitch);
+	const angle_t viewYawOffset = viewRelative ? Angle : 0;
 	AActor *misl = P_SpawnPlayerMissile (self, x, y, z, ti, shootangle, &linetarget, NULL, (flags & FPF_NOAUTOAIM) ? true : false, true, false,
-		Pitch, !!(flags & FPF_NOUNLAGGED), !!(flags & FPF_UNLAGDEATH), !!(flags & FPF_SKIPOWNER), !!(flags & FPF_FORCESERVERSIDE) );
+		Pitch, !!(flags & FPF_NOUNLAGGED), !!(flags & FPF_UNLAGDEATH), !!(flags & FPF_SKIPOWNER), !!(flags & FPF_FORCESERVERSIDE), viewYawOffset);
 
 	// automatic handling of seeker missiles
 	if (misl)
@@ -1728,7 +1730,7 @@ void A_FireCustomMissileHelper ( AActor *self,
 		if (linetarget && ((misl->flags2 & MF2_SEEKERMISSILE) || (misl->flags8 & MF8_SEEKERMISSILENOZ)))
 			misl->tracer = linetarget;
 
-		if (!(flags & FPF_AIMATANGLE))
+		if (!viewRelative && !(flags & FPF_AIMATANGLE))
 		{
 			// This original implementation is to aim straight ahead and then offset
 			// the angle from the resulting direction. 

@@ -7866,7 +7866,7 @@ AActor *P_SpawnPlayerMissile (AActor *source, const PClass *type, angle_t angle,
 // [BB] Added bSpawnOnClient.
 AActor *P_SpawnPlayerMissile (AActor *source, fixed_t x, fixed_t y, fixed_t z,
 							  const PClass *type, angle_t angle, AActor **pLineTarget, AActor **pMissileActor, bool noautoaim, bool bSpawnSound, bool bSpawnOnClient,
-							  fixed_t pitchOffset, bool bNoUnlagged, bool bUnlagDeath, bool bSkipOwner, bool bNoOwner)
+							  fixed_t pitchOffset, bool bNoUnlagged, bool bUnlagDeath, bool bSkipOwner, bool bNoOwner, angle_t viewYawOffset)
 {
 	static const int angdiff[3] = { -1<<26, 1<<26, 0 };
 	angle_t an = angle;
@@ -7916,7 +7916,10 @@ AActor *P_SpawnPlayerMissile (AActor *source, fixed_t x, fixed_t y, fixed_t z,
 		}
 	}
 	if (pLineTarget) *pLineTarget = linetarget;
-	pitch -= pitchOffset;
+	if (viewYawOffset)
+		P_ApplyAttackSpread(an, pitch, viewYawOffset, 0u - static_cast<angle_t>(pitchOffset));
+	else
+		pitch -= pitchOffset;
 
 	if (z != ONFLOORZ && z != ONCEILINGZ)
 	{
