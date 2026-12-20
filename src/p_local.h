@@ -537,7 +537,8 @@ enum	// P_RailAttack / A_RailAttack / A_CustomRailgun / P_DrawRailTrail flags
 	RAF_CENTERZ = 16,
 	RAF_TRANSFERTRANSLATION = 32,
 	RAF_NORANDOMPUFFZ = 64,
-	RAF_EXTRATRAIL = 128
+	RAF_EXTRATRAIL = 128,
+	RAF_ALSOPARTICLES = 256,
 };
 
 

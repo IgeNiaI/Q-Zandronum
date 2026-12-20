@@ -795,11 +795,14 @@ void P_DrawRailTrail (AActor *source, const FVector3 &start, const FVector3 &end
 	extend *= 3;
 	step = dir * 3;
 
+	const bool drawParticles = spawnclass == NULL || (flags & RAF_ALSOPARTICLES);
+	const float particleSparsity = sparsity > 0 ? sparsity : 1.0f;
+
 	// Create the outer spiral.
-	if (color1 != -1 && (!r_rail_smartspiral || color2 == -1) && r_rail_spiralsparsity > 0 && (spawnclass == NULL))
+	if (drawParticles && color1 != -1 && (!r_rail_smartspiral || color2 == -1) && r_rail_spiralsparsity > 0)
 	{
-		FVector3 spiral_step = step * r_rail_spiralsparsity * sparsity;
-		int spiral_steps = (int)(steps * r_rail_spiralsparsity / sparsity);
+		FVector3 spiral_step = step * r_rail_spiralsparsity * particleSparsity;
+		int spiral_steps = (int)(steps * r_rail_spiralsparsity / particleSparsity);
 		
 		// [BC] If color1 is -2, then we want a rainbow trail.
 		if ( color1 != -2 )
@@ -813,7 +816,7 @@ void P_DrawRailTrail (AActor *source, const FVector3 &start, const FVector3 &end
 			FVector3 tempvec;
 
 			if (!p)
-				return;
+				break;
 
 			int spiralduration = (duration == 0) ? 35 : duration;
 
@@ -865,15 +868,15 @@ void P_DrawRailTrail (AActor *source, const FVector3 &start, const FVector3 &end
 	}
 
 	// Create the inner trail.
-	if (color2 != -1 && r_rail_trailsparsity > 0 && spawnclass == NULL)
+	if (drawParticles && color2 != -1 && r_rail_trailsparsity > 0)
 	{
-		FVector3 trail_step = step * r_rail_trailsparsity * sparsity;
-		int trail_steps = xs_FloorToInt(steps * r_rail_trailsparsity / sparsity);
+		FVector3 trail_step = step * r_rail_trailsparsity * particleSparsity;
+		int trail_steps = xs_FloorToInt(steps * r_rail_trailsparsity / particleSparsity);
 
 		// [BC] 
 		static LONG	s_lParticleColor = 0;
 
-		// [BC] If color1 is -2, then we want a rainbow trail.
+		// [BC] If color2 is -2, then we want a rainbow trail.
 		if ( color2 != -2 )
 			color2 = color2 == 0 ? -1 : ParticleColor(color2);
 
@@ -887,7 +890,7 @@ void P_DrawRailTrail (AActor *source, const FVector3 &start, const FVector3 &end
 			particle_t *p = JitterParticle (innerduration, drift);
 
 			if (!p)
-				return;
+				break;
 
 			if (maxdiff > 0)
 			{
@@ -929,7 +932,7 @@ void P_DrawRailTrail (AActor *source, const FVector3 &start, const FVector3 &end
 			}
 			// [BC] Handle the rainbow trail.
 			// [Dusk] Refactored.
-			else if ( color1 == -2 )
+			else if ( color2 == -2 )
 			{
 				p->color = P_RainbowParticleColor();
 			}
